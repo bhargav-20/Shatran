@@ -13,6 +13,7 @@ import { AnalyzeRoute } from './routes/AnalyzeRoute';
 import { SetupRoute } from './routes/SetupRoute';
 import { GamesRoute } from './routes/GamesRoute';
 import { GameDetailRoute } from './routes/GameDetailRoute';
+import { AboutRoute } from './routes/AboutRoute';
 import { NotFound } from './routes/NotFound';
 
 /**
@@ -45,6 +46,7 @@ export default function App() {
         <Route path="setup" element={<SetupRoute />} />
         <Route path="games" element={<GamesRoute />} />
         <Route path="games/:gameId" element={<GameDetailRoute />} />
+        <Route path="about" element={<AboutRoute />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

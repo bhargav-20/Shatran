@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { useUiStore } from '@/core/store/uiStore';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Info, X } from 'lucide-react';
 import clsx from 'clsx';
 import { NAV_ITEMS } from './navItems';
 
@@ -55,7 +55,8 @@ export function Sidebar() {
         aria-label="Activities"
       >
         <NavList expanded={navOpen} onPick={closeOnMobile} />
-        <div className="mt-auto px-2">
+        <div className="mt-auto px-2 flex flex-col gap-1">
+          <AboutLink expanded={navOpen} onPick={closeOnMobile} />
           <button
             className="w-full flex items-center justify-center text-ink-muted hover:text-ink rounded-lg py-2 transition-colors"
             onClick={() => setNavOpen(!navOpen)}
@@ -88,8 +89,35 @@ export function Sidebar() {
           </button>
         </div>
         <NavList expanded onPick={closeOnMobile} />
+        <div className="mt-auto px-2 pt-2">
+          <AboutLink expanded onPick={closeOnMobile} />
+        </div>
       </nav>
     </>
+  );
+}
+
+/** Secondary link to the developer "about" page. Kept out of NAV_ITEMS so it
+ *  never shows up as an activity card on Home — it lives in the rail footer,
+ *  below the activities, where utility links belong. */
+function AboutLink({ expanded, onPick }: { expanded: boolean; onPick: () => void }) {
+  return (
+    <NavLink
+      to="/about"
+      onClick={onPick}
+      className={({ isActive }) =>
+        clsx(
+          'flex items-center gap-3 rounded-lg px-2 py-2 text-sm transition-colors min-h-[36px]',
+          isActive ? 'bg-accent/10 text-accent' : 'text-ink-muted hover:bg-bg-subtle hover:text-ink',
+        )
+      }
+      title="About — the tech behind Shatran"
+    >
+      <span className="shrink-0 w-5 h-5 flex items-center justify-center">
+        <Info size={16} />
+      </span>
+      {expanded && <span className="truncate flex-1">About</span>}
+    </NavLink>
   );
 }
 

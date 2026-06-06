@@ -132,8 +132,12 @@ export function Home() {
         </div>
       </section>
 
-      <footer className="mt-auto pt-6 border-t border-edge text-[11px] text-ink-faint">
-        Shatran · Client-side · Shortcuts: ←/→ step · space play/pause · F flip
+      <footer className="mt-auto pt-6 border-t border-edge text-[11px] text-ink-faint flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span>Shatran · Client-side · Shortcuts: ←/→ step · space play/pause · F flip</span>
+        <span className="text-ink-faint/60">·</span>
+        <Link to="/about" className="hover:text-accent transition-colors">
+          How it&apos;s built
+        </Link>
       </footer>
     </div>
   );
