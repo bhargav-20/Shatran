@@ -1,9 +1,10 @@
 import { useSetupStore } from '@/core/store/setupStore';
 import type { FenPiece, ArmedTool } from '@/core/store/setupStore';
 import { useUiStore } from '@/core/store/uiStore';
+import { useGameStore } from '@/core/store/gameStore';
 import { findPieceSet } from '@/features/themes/piecesets';
 import type { PieceCode } from '@/features/themes/piecesets';
-import { Eraser } from 'lucide-react';
+import { Eraser, FlipHorizontal2 } from 'lucide-react';
 import clsx from 'clsx';
 
 const WHITE_ROW: FenPiece[] = ['K', 'Q', 'R', 'B', 'N', 'P'];
@@ -26,6 +27,7 @@ export function PieceTray() {
   const armed = useSetupStore((s) => s.armed);
   const setArmed = useSetupStore((s) => s.setArmed);
   const pieceSetId = useUiStore((s) => s.pieceSet);
+  const flip = useGameStore((s) => s.flip);
   const set = findPieceSet(pieceSetId);
 
   const onPick = (next: ArmedTool) => {
@@ -38,19 +40,32 @@ export function PieceTray() {
         <span className="text-[10px] uppercase tracking-wider text-ink-muted">
           {armed === null ? 'Tap a piece, then a square' : armed === 'eraser' ? 'Eraser armed' : `Armed: ${armed}`}
         </span>
-        <button
-          type="button"
-          className={clsx(
-            'rounded-md p-1.5 transition-colors',
-            armed === 'eraser'
-              ? 'bg-accent/20 text-accent ring-1 ring-accent/40'
-              : 'text-ink-muted hover:bg-bg-subtle hover:text-ink',
-          )}
-          title="Eraser — tap, then tap a square to clear it"
-          onClick={() => onPick('eraser')}
-        >
-          <Eraser size={14} />
-        </button>
+        <div className="flex items-center gap-1">
+          {/* Flip lives here (not only in the panel) so it's reachable and
+              its effect is visible on mobile, where the setup panel opens in
+              a sheet that covers the board. */}
+          <button
+            type="button"
+            className="rounded-md p-1.5 transition-colors text-ink-muted hover:bg-bg-subtle hover:text-ink"
+            title="Flip board orientation"
+            onClick={flip}
+          >
+            <FlipHorizontal2 size={14} />
+          </button>
+          <button
+            type="button"
+            className={clsx(
+              'rounded-md p-1.5 transition-colors',
+              armed === 'eraser'
+                ? 'bg-accent/20 text-accent ring-1 ring-accent/40'
+                : 'text-ink-muted hover:bg-bg-subtle hover:text-ink',
+            )}
+            title="Eraser — tap, then tap a square to clear it"
+            onClick={() => onPick('eraser')}
+          >
+            <Eraser size={14} />
+          </button>
+        </div>
       </div>
       <TrayRow pieces={WHITE_ROW} armed={armed} onPick={onPick} set={set} />
       <TrayRow pieces={BLACK_ROW} armed={armed} onPick={onPick} set={set} />

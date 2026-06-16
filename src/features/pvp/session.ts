@@ -214,6 +214,19 @@ function checkBoardEnd() {
   }
 }
 
+/**
+ * Face the board toward the local player's current color. Called at every
+ * match start (initial + rematch). Without this a rematch color-swap leaves
+ * the board oriented to the player's PREVIOUS side, so they read the wrong
+ * clock as active and the board refuses their input — the game looks frozen
+ * with "the other side's" timer running. White always moves first, so the
+ * fix is purely making "which side am I" unambiguous on screen.
+ */
+function orientBoardToLocalColor() {
+  const c = usePvpStore.getState().localColor;
+  if (c) useGameStore.getState().setOrientation(c);
+}
+
 function restartForRematch() {
   // Both players colored-swap and the clocks reset. Whichever side sent the
   // initial rematch offer originally chose color; we just swap here.
@@ -223,6 +236,7 @@ function restartForRematch() {
   pvp.setRematchOffer(null);
   useGameStore.getState().startPvp();
   pvp.startMatch();
+  orientBoardToLocalColor();
   playSound('start');
 }
 
@@ -354,10 +368,11 @@ export async function createHostSession(opts: {
       setStatus('connected');
       // Send our hello so the joiner can populate the opponent strip.
       res.handle.send({ t: 'hello', name: opts.localName || 'Player' });
-      // Start the match clock on the host's clock since the host owns the
-      // first move (white) — but only if the host is playing white. Either
-      // way, white's clock starts running.
+      // White always moves first; startMatch sets white's clock running.
+      // Orient the board to whichever side this peer is actually playing so
+      // the local player sees their own pieces at the bottom.
       usePvpStore.getState().startMatch();
+      orientBoardToLocalColor();
       playSound('start');
     });
   }
@@ -423,6 +438,7 @@ export async function joinSession(opts: {
       setStatus('connected');
       res.handle.send({ t: 'hello', name: opts.localName || 'Player' });
       usePvpStore.getState().startMatch();
+      orientBoardToLocalColor();
       playSound('start');
     });
     return {

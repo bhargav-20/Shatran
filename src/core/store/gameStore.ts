@@ -77,6 +77,11 @@ interface GameState {
   setSpeed: (s: PlaybackSpeed) => void;
 
   flip: () => void;
+  /** Set board orientation to an explicit color. Used by live modes (PvP /
+   *  bot) to face the local player's pieces — including after a rematch
+   *  color-swap, where a stale orientation otherwise hides that the player
+   *  has changed sides. */
+  setOrientation: (o: 'white' | 'black') => void;
 
   setEditMode: (on: boolean) => void;
   applyMove: (from: Square, to: Square, promotion?: Promotable) => boolean;
@@ -216,6 +221,8 @@ export const useGameStore = create<GameState>()(
   setSpeed: (s) => set({ speed: s }),
 
   flip: () => set({ orientation: get().orientation === 'white' ? 'black' : 'white' }),
+
+  setOrientation: (o) => set({ orientation: o }),
 
   /**
    * Direct toggle. Mostly used by Puzzle mode to put the board into an
